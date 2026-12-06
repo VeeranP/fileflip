@@ -206,7 +206,7 @@ async function loadFFmpeg(){
     });
     engine.on('log',({message})=>{ if(message) console.log('[FFmpeg]',message); });
 
-    const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+    const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
     const packageBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
 
     setStatus(status,'Preparing FFmpeg worker…');
