@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FileFlip — File Converter</title>
+<style>
+  :root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#263550;--text:#eef3ff;--muted:#9aabc7;--accent:#8b7cff;--accent2:#5ed6c1;--danger:#ff8b9b}
+  *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(circle at 75% 0%,#1a2450 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+  .app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
+  aside{padding:28px 18px;border-right:1px solid var(--line);background:#0d1426}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px;letter-spacing:-.5px;margin:3px 8px 42px}
+  .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#0b1020;font-weight:900}
+  .nav-label{font-size:11px;color:#7183a3;text-transform:uppercase;letter-spacing:1.5px;margin:0 10px 12px}
+  .nav{width:100%;border:0;background:transparent;color:var(--muted);padding:13px 14px;border-radius:12px;text-align:left;display:flex;align-items:center;gap:12px;font:inherit;cursor:pointer;margin:4px 0}
+  .nav:hover{background:#17223a;color:var(--text)}.nav.active{background:#25274b;color:white;box-shadow:inset 3px 0 var(--accent)}
+  .nav .ico{font-size:18px;width:22px;text-align:center}
+  .side-note{margin:42px 8px 0;color:#7183a3;font-size:12px}
+  main{padding:48px clamp(22px,6vw,84px);max-width:1120px;width:100%;margin:0 auto}
+  .eyebrow{color:var(--accent2);font-size:12px;text-transform:uppercase;letter-spacing:1.7px;font-weight:700}
+  h1{font-size:clamp(30px,4vw,43px);line-height:1.1;letter-spacing:-1.5px;margin:10px 0 12px}
+  .intro{color:var(--muted);max-width:650px;margin:0 0 32px}
+  .card{background:linear-gradient(145deg,rgba(24,35,58,.96),rgba(17,26,45,.96));border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px);box-shadow:0 18px 55px #0003}
+  .field-label{font-weight:700;margin-bottom:12px;display:block}
+  .choice-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:26px}
+  .choice{border:1px solid var(--line);background:#111b30;color:var(--text);border-radius:14px;padding:16px;text-align:left;cursor:pointer;font:inherit;transition:.18s}
+  .choice strong{display:block;font-size:15px;margin-bottom:4px}.choice small{color:var(--muted)}
+  .choice.selected{border-color:var(--accent);background:#24264a;box-shadow:0 0 0 1px var(--accent) inset}
+  .drop{display:block;width:100%;min-height:150px;box-sizing:border-box;border:1.5px dashed #465879;background:#0e172a;border-radius:16px;padding:24px;text-align:center;cursor:pointer;transition:.2s;position:relative;overflow-wrap:anywhere}
+  .drop strong{display:block;margin:4px 0}
+  .drop p{display:block}
+  .drop:focus-within,.drop:focus{outline:2px solid var(--accent);outline-offset:3px}
+  .drop:hover,.drop.drag{border-color:var(--accent2);background:#12243a}
+  .drop .upload-icon{font-size:28px;margin-bottom:6px}.drop p{margin:5px 0;color:var(--muted)}.drop strong{color:var(--text)}
+  input[type=file]{display:none}
+  .file-name{margin-top:10px;color:var(--accent2);font-size:13px;overflow-wrap:anywhere}
+  .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .toggle-line{display:flex;align-items:center;gap:10px;margin:17px 0;color:var(--muted);cursor:pointer}
+  .toggle-line input{accent-color:var(--accent);width:17px;height:17px}
+  .hint{border:1px solid #2a3a58;background:#101b30;border-radius:12px;padding:13px 15px;color:var(--muted);font-size:13px;margin:16px 0 22px}
+  .format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+  .format{border:1px solid var(--line);background:#111b30;color:var(--text);padding:16px 12px;border-radius:14px;text-align:center;cursor:pointer;font:inherit}
+  .format.selected{border-color:var(--accent);background:#24264a}
+  .format b{display:block;font-size:19px}.format span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+  .primary{border:0;border-radius:12px;background:linear-gradient(100deg,var(--accent),#6e9cff);color:white;font-weight:800;font-size:15px;padding:14px 22px;cursor:pointer;width:100%;margin-top:4px}
+  .primary:disabled{opacity:.45;cursor:not-allowed}.primary:hover:not(:disabled){filter:brightness(1.1)}
+  .status{margin-top:16px;color:var(--muted);font-size:13px;min-height:22px;overflow-wrap:anywhere}.status.error{color:var(--danger)}.status.success{color:var(--accent2)}
+  .progress{height:6px;background:#25334d;border-radius:20px;overflow:hidden;margin-top:10px;display:none}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+  .hidden{display:none!important}.use-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+  .use-case{background:#101a2d;border:1px solid var(--line);border-radius:12px;padding:13px}.use-case b{display:block;font-size:13px;margin-bottom:4px}.use-case span{font-size:12px;color:var(--muted)}
+  .footer{color:#7183a3;font-size:11px;margin-top:26px;text-align:center}
+  @media(max-width:720px){.app{grid-template-columns:1fr}aside{padding:14px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 0 12px}.nav-label,.side-note{display:none}.nav-wrap{display:flex;gap:8px}.nav{margin:0;width:auto;flex:1;justify-content:center}.nav.active{box-shadow:inset 0 -3px var(--accent)}main{padding:30px 17px}.upload-grid,.use-cases{grid-template-columns:1fr}.choice-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">F</div>FileFlip</div>
+    <div class="nav-label">Convert</div>
+    <div class="nav-wrap">
+      <button class="nav active" id="videoTab" type="button"><span class="ico">▶</span>Video</button>
+      <button class="nav" id="imagesTab" type="button"><span class="ico">▧</span>Images</button>
+    </div>
+    <p class="side-note">Simple conversions.<br>Files stay in your browser.</p>
+  </aside>
+  <main>
+    <div class="eyebrow">Fast · Simple · In your browser</div>
+    <h1 id="pageTitle">Video converter</h1>
+    <p class="intro" id="pageIntro">Convert video and audio files into the format you need. Choose a conversion to get started.</p>
+
+    <section class="card" id="videoPanel">
+      <label class="field-label">What would you like to convert?</label>
+      <div class="choice-row">
+        <button class="choice selected" data-mode="mp4mp3" type="button"><strong>MP4 → MP3</strong><small>Extract the audio from a video</small></button>
+        <button class="choice" data-mode="mp3mp4" type="button"><strong>MP3 → MP4</strong><small>Put audio into an MP4 video</small></button>
+      </div>
+
+      <div id="mp4mp3Fields">
+        <label class="field-label" for="videoInput">Upload an MP4 video</label>
+        <label class="drop" for="videoInput" role="button" tabindex="0" aria-label="Choose an MP4 video file"><div class="upload-icon">⬆</div><strong>Choose a video</strong><p>or drag and drop it here</p><p>MP4 recommended</p><div class="file-name" id="videoName"></div></label>
+        <input id="videoInput" type="file" accept="video/mp4,video/*">
+      </div>
+
+      <div id="mp3mp4Fields" class="hidden">
+        <div class="upload-grid">
+          <div>
+            <label class="field-label" for="audioInput">1. Upload audio (MP3)</label>
+            <label class="drop" for="audioInput" role="button" tabindex="0" aria-label="Choose an MP3 audio file"><div class="upload-icon">♫</div><strong>Choose audio</strong><p>MP3 file</p><div class="file-name" id="audioName"></div></label>
+            <input id="audioInput" type="file" accept="audio/mpeg,.mp3">
+          </div>
+          <div id="videoUploadWrap">
+            <label class="field-label" for="backgroundInput">2. Upload a video</label>
+            <label class="drop" for="backgroundInput" role="button" tabindex="0" aria-label="Choose a background video file"><div class="upload-icon">▣</div><strong>Choose video</strong><p>It will be used as the picture</p><div class="file-name" id="backgroundName"></div></label>
+            <input id="backgroundInput" type="file" accept="video/*">
+          </div>
+        </div>
+        <label class="toggle-line"><input id="noVideo" type="checkbox"> No video — create a plain black MP4 with my audio</label>
+        <div class="hint">Your audio will be the soundtrack. If you provide a video, its picture will be paired with your audio. If you choose “No video”, the output will show a plain black screen.</div>
+      </div>
+
+      <button class="primary" id="convertVideo" type="button">Convert to MP3</button>
+      <div class="progress" id="videoProgress"><div id="videoProgressBar"></div></div>
+      <div class="status" id="videoStatus" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card hidden" id="imagePanel">
+      <label class="field-label" for="imageInput">Choose an image to convert</label>
+      <label class="drop" for="imageInput" role="button" tabindex="0" aria-label="Choose an image file"><div class="upload-icon">▧</div><strong>Choose an image</strong><p>JPG, PNG, WebP, or another browser-readable image</p><div class="file-name" id="imageName"></div></label>
+      <input id="imageInput" type="file" accept="image/*">
+      <label class="field-label" style="margin-top:25px">Choose the output format</label>
+      <div class="format-grid">
+        <button class="format" data-format="image/png" type="button"><b>PNG</b><span>Sharp graphics, transparency</span></button>
+        <button class="format selected" data-format="image/jpeg" type="button"><b>JPEG</b><span>Photos, smaller everyday files</span></button>
+        <button class="format" data-format="image/webp" type="button"><b>WebP</b><span>Small files for the web</span></button>
+      </div>
+      <div class="use-cases">
+        <div class="use-case"><b>PNG</b><span>Best for logos, icons, screenshots, crisp text, and images that need a transparent background.</span></div>
+        <div class="use-case"><b>JPEG</b><span>Great for photographs and sharing. Usually smaller than PNG, but does not support transparency.</span></div>
+        <div class="use-case"><b>WebP</b><span>Great for websites: often much smaller than PNG or JPEG while keeping good visual quality. Supports transparency.</span></div>
+      </div>
+      <button class="primary" id="convertImage" type="button">Convert image</button>
+      <div class="status" id="imageStatus" role="status" aria-live="polite"></div>
+    </section>
+    <p class="footer">Video conversion uses FFmpeg WebAssembly and may take a little time to load. Large files need more memory.</p>
+  </main>
+</div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+let videoMode = 'mp4mp3', imageFormat = 'image/jpeg', ffmpeg = null, ffmpegLoading = null;
+const setStatus = (el, msg, type='') => { el.textContent = msg; el.className = 'status ' + type; };
+const showFile = (inputId, labelId) => $(inputId).addEventListener('change', () => {
+  $(labelId).textContent = $(inputId).files[0]?.name || '';
+});
+showFile('videoInput','videoName'); showFile('audioInput','audioName');
+showFile('backgroundInput','backgroundName'); showFile('imageInput','imageName');
+document.querySelectorAll('.drop[role="button"]').forEach(zone => {
+  zone.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const input = document.getElementById(zone.getAttribute('for'));
+      input?.click();
+    }
+  });
+});
+
+function setMode(mode){
+  videoMode = mode;
+  document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',b.dataset.mode===mode));
+  $('mp4mp3Fields').classList.toggle('hidden',mode!=='mp4mp3');
+  $('mp3mp4Fields').classList.toggle('hidden',mode!=='mp3mp4');
+  $('convertVideo').textContent = mode==='mp4mp3'?'Convert to MP3':'Convert to MP4';
+  setStatus($('videoStatus'),'');
+}
+document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('noVideo').addEventListener('change',e=>$('videoUploadWrap').classList.toggle('hidden',e.target.checked));
+$('videoTab').addEventListener('click',()=>switchTab('video'));
+$('imagesTab').addEventListener('click',()=>switchTab('images'));
+function switchTab(tab){
+  const isVideo=tab==='video';
+  $('videoPanel').classList.toggle('hidden',!isVideo); $('imagePanel').classList.toggle('hidden',isVideo);
+  $('videoTab').classList.toggle('active',isVideo); $('imagesTab').classList.toggle('active',!isVideo);
+  $('pageTitle').textContent=isVideo?'Video converter':'Image converter';
+  $('pageIntro').textContent=isVideo?'Convert video and audio files into the format you need. Choose a conversion to get started.':'Convert images to PNG, JPEG, or WebP. Choose the format that suits how you will use your image.';
+}
+document.querySelectorAll('.format').forEach(b=>b.addEventListener('click',()=>{
+  imageFormat=b.dataset.format; document.querySelectorAll('.format').forEach(x=>x.classList.toggle('selected',x===b));
+}));
+function saveBlob(blob, filename){
+  const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function safeBase(name){return name.replace(/\.[^.]+$/,'').replace(/[^\w-]+/g,'_')||'converted';}
+
+$('convertImage').addEventListener('click',async()=>{
+  const file=$('imageInput').files[0]; if(!file){setStatus($('imageStatus'),'Please choose an image first.','error');return;}
+  if(!file.type.startsWith('image/')){setStatus($('imageStatus'),'That file does not look like an image.','error');return;}
+  setStatus($('imageStatus'),'Converting image…');
+  try{
+    const bitmap=await createImageBitmap(file), canvas=document.createElement('canvas');
+    canvas.width=bitmap.width; canvas.height=bitmap.height;
+    const ctx=canvas.getContext('2d');
+    if(imageFormat==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);}
+    ctx.drawImage(bitmap,0,0); bitmap.close?.();
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,imageFormat,imageFormat==='image/jpeg'?0.92:0.9));
+    if(!blob) throw new Error('Your browser could not create that image format.');
+    const ext=imageFormat==='image/jpeg'?'jpg':imageFormat.split('/')[1];
+    saveBlob(blob,`${safeBase(file.name)}.${ext}`);
+    setStatus($('imageStatus'),`Done — ${ext.toUpperCase()} image downloaded.`,'success');
+  }catch(err){setStatus($('imageStatus'),err.message||'Image conversion failed.','error');}
+});
+
+async function loadFFmpeg(){
+  if(ffmpeg) return ffmpeg;
+  if(ffmpegLoading) return ffmpegLoading;
+  ffmpegLoading=(async()=>{
+    const status=$('videoStatus');
+    setStatus(status,'Loading FFmpeg library…');
+    const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+    const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+    const engine=new FFmpeg();
+    engine.on('progress',({progress})=>{
+      const pct=Math.max(0,Math.min(100,Math.round(progress*100)));
+      $('videoProgress').style.display='block'; $('videoProgressBar').style.width=pct+'%';
+      setStatus(status,`Converting… ${pct}%`);
+    });
+    engine.on('log',({message})=>{ if(message) console.log('[FFmpeg]',message); });
+
+    const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+    const packageBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm';
+
+    setStatus(status,'Preparing FFmpeg worker…');
+    const workerResponse=await fetch(`${packageBase}/worker.js`,{mode:'cors'});
+    if(!workerResponse.ok) throw new Error(`Could not download FFmpeg worker (HTTP ${workerResponse.status}).`);
+    let workerSource=await workerResponse.text();
+
+    // The worker is loaded from a Blob URL so it is same-origin with this page.
+    // Rewrite its relative module imports to absolute CDN URLs; relative imports
+    // from a Blob URL otherwise resolve against blob: and fail.
+    workerSource=workerSource.replace(/(["'])\.\/(const|errors)\.js\1/g,(_match,quote,file)=>`${quote}${packageBase}/${file}.js${quote}`);
+    const classWorkerURL=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+
+    setStatus(status,'Downloading FFmpeg engine (about 31 MB)…');
+    try {
+      const coreURL=await toBlobURL(`${base}/ffmpeg-core.js`,'text/javascript');
+      const wasmURL=await toBlobURL(`${base}/ffmpeg-core.wasm`,'application/wasm');
+      setStatus(status,'Starting FFmpeg…');
+      await engine.load({classWorkerURL,coreURL,wasmURL});
+      ffmpeg=engine;
+      setStatus(status,'Video converter ready.','success');
+      return engine;
+    } catch(error) {
+      URL.revokeObjectURL(classWorkerURL);
+      throw error;
+    }
+  })();
+  try{return await ffmpegLoading;}
+  catch(error){
+    console.error('FFmpeg initialization failed:',error);
+    const message=error?.message||String(error);
+    throw new Error(`FFmpeg could not start: ${message}. Make sure you are online and open this page through localhost (not by double-clicking the HTML file).`);
+  }
+  finally{ffmpegLoading=null;}
+}
+$('convertVideo').addEventListener('click',async()=>{
+  const status=$('videoStatus'), btn=$('convertVideo');
+  const first=videoMode==='mp4mp3' ? $('videoInput').files[0] : $('audioInput').files[0];
+  if(!first){setStatus(status,videoMode==='mp4mp3'?'Please choose a video first.':'Please choose an MP3 audio file first.','error');return;}
+  const noVideo=$('noVideo').checked, background=$('backgroundInput').files[0];
+  if(videoMode==='mp3mp4'&&!noVideo&&!background){setStatus(status,'Please upload a video, or select “No video”.','error');return;}
+  btn.disabled=true; $('videoProgress').style.display='block'; $('videoProgressBar').style.width='0%';
+  let engine;
+  try{
+    engine=await loadFFmpeg();
+    const ext=file=>file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'dat';
+    const in1=`input1.${ext(first)}`;
+    await engine.writeFile(in1,new Uint8Array(await first.arrayBuffer()));
+    let args, output;
+    if(videoMode==='mp4mp3'){
+      output='converted.mp3';
+      args=['-i',in1,'-vn','-codec:a','libmp3lame','-q:a','2',output];
+    }else{
+      const audio=in1; output='converted.mp4';
+      if(noVideo){
+        args=['-f','lavfi','-i','color=c=black:s=1280x720:r=30','-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','ultrafast','-tune','stillimage','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',output];
+      }else{
+        const videoExt=ext(background), videoFile=`background.${videoExt}`;
+        await engine.writeFile(videoFile,new Uint8Array(await background.arrayBuffer()));
+        args=['-i',videoFile,'-i',audio,'-map','0:v:0','-map','1:a:0','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',output];
+      }
+    }
+    setStatus(status,'Processing your file…');
+    const code=await engine.exec(args);
+    if(code!==0) throw new Error('Conversion failed. Check that the selected files are supported and try again.');
+    const data=await engine.readFile(output);
+    const mime=videoMode==='mp4mp3'?'audio/mpeg':'video/mp4';
+    saveBlob(new Blob([data.buffer],{type:mime}),`${safeBase(first.name)}.${videoMode==='mp4mp3'?'mp3':'mp4'}`);
+    setStatus(status,'Done — your converted file has been downloaded.','success');
+  }catch(err){console.error(err);setStatus(status,err.message||'Something went wrong during conversion.','error');}
+  finally{btn.disabled=false;$('videoProgress').style.display='none';$('videoProgressBar').style.width='0%';}
+});
+</script>
+</body>
+</html>
