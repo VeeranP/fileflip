@@ -49,7 +49,27 @@
   .hidden{display:none!important}.use-cases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
   .use-case{background:#101a2d;border:1px solid var(--line);border-radius:12px;padding:13px}.use-case b{display:block;font-size:13px;margin-bottom:4px}.use-case span{font-size:12px;color:var(--muted)}
   .footer{color:#7183a3;font-size:11px;margin-top:26px;text-align:center}
-  @media(max-width:720px){.app{grid-template-columns:1fr}aside{padding:14px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 0 12px}.nav-label,.side-note{display:none}.nav-wrap{display:flex;gap:8px}.nav{margin:0;width:auto;flex:1;justify-content:center}.nav.active{box-shadow:inset 0 -3px var(--accent)}main{padding:30px 17px}.upload-grid,.use-cases{grid-template-columns:1fr}.choice-row{grid-template-columns:1fr}}
+  .subtabs{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+  .subtab{border:1px solid var(--line);background:#111b30;color:var(--muted);padding:11px 18px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;transition:.18s}
+  .subtab:hover{background:#17223a;color:var(--text)}
+  .subtab.active{background:#25274b;color:#fff;border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+  .res-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
+  .res{border:1px solid var(--line);background:#111b30;color:var(--text);padding:16px 10px;border-radius:14px;text-align:center;cursor:pointer;font:inherit;font-size:18px;font-weight:700;transition:.18s}
+  .res small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:3px}
+  .res:hover:not(:disabled){border-color:var(--accent2)}
+  .res.selected{border-color:var(--accent);background:#24264a;box-shadow:0 0 0 1px var(--accent) inset}
+  .res:disabled{opacity:.35;cursor:not-allowed}
+  .file-info{margin-top:12px;color:var(--muted);font-size:13px;min-height:20px;overflow-wrap:anywhere}
+  .warn-box{border:1px solid #6b5a2a;background:#2a2412;color:#ffcf70;border-radius:12px;padding:13px 15px;font-size:13px;margin:14px 0 0}
+  .warn-box p{margin:0}.warn-box p+p{margin-top:6px}
+  .ghost{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#111b30;color:var(--text);font:inherit;font-weight:700;font-size:14px;padding:12px 22px;cursor:pointer;transition:.18s}
+  .ghost:hover:not(:disabled){border-color:var(--accent2);background:#17223a}
+  .ghost:disabled{opacity:.45;cursor:not-allowed}
+  .mini-hint{color:var(--muted);font-size:12px;margin-top:8px;min-height:16px}
+  .progress.big{height:12px;margin-top:16px}
+  .progress-meta{display:none;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .progress-meta #dsPct{color:var(--text);font-weight:700}
+  @media(max-width:720px){.app{grid-template-columns:1fr}aside{padding:14px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{margin:0 0 12px}.nav-label,.side-note{display:none}.nav-wrap{display:flex;gap:8px}.nav{margin:0;width:auto;flex:1;justify-content:center}.nav.active{box-shadow:inset 0 -3px var(--accent)}main{padding:30px 17px}.upload-grid,.use-cases{grid-template-columns:1fr}.choice-row{grid-template-columns:1fr}.res-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -67,6 +87,11 @@
     <div class="eyebrow">Fast · Simple · In your browser</div>
     <h1 id="pageTitle">Video converter</h1>
     <p class="intro" id="pageIntro">Convert video and audio files into the format you need. Choose a conversion to get started.</p>
+
+    <div class="subtabs" id="videoSubtabs" role="tablist" aria-label="Video tools">
+      <button class="subtab active" id="convTab" type="button" role="tab" aria-selected="true">Video Converter</button>
+      <button class="subtab" id="dsTab" type="button" role="tab" aria-selected="false">Video Downsizer</button>
+    </div>
 
     <section class="card" id="videoPanel">
       <label class="field-label">What would you like to convert?</label>
@@ -99,8 +124,31 @@
       </div>
 
       <button class="primary" id="convertVideo" type="button">Convert to MP3</button>
+      <button class="ghost" id="convMiniBtn" type="button">Open mini tracker</button>
+      <div class="mini-hint" id="convMiniHint">Keep conversion progress visible in a small floating window while you use other tabs or apps.</div>
       <div class="progress" id="videoProgress"><div id="videoProgressBar"></div></div>
       <div class="status" id="videoStatus" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card hidden" id="downsizePanel">
+      <label class="field-label" for="dsInput">Upload a video to downsize</label>
+      <label class="drop" id="dsDrop" for="dsInput" role="button" tabindex="0" aria-label="Choose a video file to downsize"><div class="upload-icon">⬆</div><strong>Choose a video</strong><p>or drag and drop it here</p><p>MP4 recommended</p><div class="file-name" id="dsName"></div></label>
+      <input id="dsInput" type="file" accept="video/mp4,video/*">
+      <div class="file-info" id="dsInfo"></div>
+      <div class="warn-box hidden" id="dsWarn" role="alert"></div>
+      <label class="field-label" style="margin-top:24px">Downsize to</label>
+      <div class="res-grid" id="resGrid">
+        <button class="res selected" data-h="720" type="button">720p<small>HD</small></button>
+        <button class="res" data-h="1080" type="button">1080p<small>Full HD</small></button>
+        <button class="res" data-h="1440" type="button">1440p<small>2K</small></button>
+        <button class="res" data-h="2160" type="button">2160p<small>4K</small></button>
+      </div>
+      <button class="primary" id="downsizeBtn" type="button">Downsize video</button>
+      <button class="ghost" id="miniBtn" type="button">Open mini tracker</button>
+      <div class="mini-hint" id="miniHint">A small floating window that stays on top, so you can switch tabs or apps and still see the progress.</div>
+      <div class="progress big" id="dsProgress"><div id="dsProgressBar"></div></div>
+      <div class="progress-meta" id="dsMeta"><span id="dsPct"></span><span id="dsElapsed"></span><span id="dsEta"></span></div>
+      <div class="status" id="dsStatus" role="status" aria-live="polite"></div>
     </section>
 
     <section class="card hidden" id="imagePanel">
@@ -128,6 +176,12 @@
 <script type="module">
 const $ = id => document.getElementById(id);
 let videoMode = 'mp4mp3', imageFormat = 'image/jpeg', ffmpeg = null, ffmpegLoading = null;
+// Progress bar + status line that the FFmpeg progress events should update (converter or downsizer).
+const videoUI = {wrap:$('videoProgress'), bar:$('videoProgressBar'), status:$('videoStatus')};
+const dsUI = {wrap:$('dsProgress'), bar:$('dsProgressBar'), status:$('dsStatus')};
+let activeUI = videoUI;
+// Only one FFmpeg job at a time: both Convert and Downsize buttons are locked while one runs.
+function setBusy(busy){ $('convertVideo').disabled = busy; $('downsizeBtn').disabled = busy; }
 const setStatus = (el, msg, type='') => { el.textContent = msg; el.className = 'status ' + type; };
 const showFile = (inputId, labelId) => $(inputId).addEventListener('change', () => {
   $(labelId).textContent = $(inputId).files[0]?.name || '';
@@ -156,13 +210,31 @@ document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>s
 $('noVideo').addEventListener('change',e=>$('videoUploadWrap').classList.toggle('hidden',e.target.checked));
 $('videoTab').addEventListener('click',()=>switchTab('video'));
 $('imagesTab').addEventListener('click',()=>switchTab('images'));
-function switchTab(tab){
-  const isVideo=tab==='video';
-  $('videoPanel').classList.toggle('hidden',!isVideo); $('imagePanel').classList.toggle('hidden',isVideo);
+let mainTab='video', videoView='convert';
+function render(){
+  const isVideo=mainTab==='video', converting=videoView==='convert';
+  $('videoPanel').classList.toggle('hidden',!(isVideo&&converting));
+  $('downsizePanel').classList.toggle('hidden',!(isVideo&&!converting));
+  $('imagePanel').classList.toggle('hidden',isVideo);
+  $('videoSubtabs').classList.toggle('hidden',!isVideo);
   $('videoTab').classList.toggle('active',isVideo); $('imagesTab').classList.toggle('active',!isVideo);
-  $('pageTitle').textContent=isVideo?'Video converter':'Image converter';
-  $('pageIntro').textContent=isVideo?'Convert video and audio files into the format you need. Choose a conversion to get started.':'Convert images to PNG, JPEG, or WebP. Choose the format that suits how you will use your image.';
+  $('convTab').classList.toggle('active',converting); $('dsTab').classList.toggle('active',!converting);
+  $('convTab').setAttribute('aria-selected',String(converting)); $('dsTab').setAttribute('aria-selected',String(!converting));
+  if(!isVideo){
+    $('pageTitle').textContent='Image converter';
+    $('pageIntro').textContent='Convert images to PNG, JPEG, or WebP. Choose the format that suits how you will use your image.';
+  }else if(converting){
+    $('pageTitle').textContent='Video converter';
+    $('pageIntro').textContent='Convert video and audio files into the format you need. Choose a conversion to get started.';
+  }else{
+    $('pageTitle').textContent='Video downsizer';
+    $('pageIntro').textContent='Shrink a video to a lower resolution, like 4K down to 720p, for a much smaller file. Your video never leaves your browser.';
+  }
 }
+function switchTab(tab){ mainTab=tab; render(); }
+function setVideoView(view){ videoView=view; render(); }
+$('convTab').addEventListener('click',()=>setVideoView('convert'));
+$('dsTab').addEventListener('click',()=>setVideoView('downsize'));
 document.querySelectorAll('.format').forEach(b=>b.addEventListener('click',()=>{
   imageFormat=b.dataset.format; document.querySelectorAll('.format').forEach(x=>x.classList.toggle('selected',x===b));
 }));
@@ -190,19 +262,19 @@ $('convertImage').addEventListener('click',async()=>{
   }catch(err){setStatus($('imageStatus'),err.message||'Image conversion failed.','error');}
 });
 
-async function loadFFmpeg(){
+async function loadFFmpeg(status=$('videoStatus')){
   if(ffmpeg) return ffmpeg;
   if(ffmpegLoading) return ffmpegLoading;
   ffmpegLoading=(async()=>{
-    const status=$('videoStatus');
     setStatus(status,'Loading FFmpeg library…');
     const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
     const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
     const engine=new FFmpeg();
     engine.on('progress',({progress})=>{
       const pct=Math.max(0,Math.min(100,Math.round(progress*100)));
-      $('videoProgress').style.display='block'; $('videoProgressBar').style.width=pct+'%';
-      setStatus(status,`Converting… ${pct}%`);
+      activeUI.wrap.style.display='block'; activeUI.bar.style.width=pct+'%';
+      if(activeUI.onProgress) activeUI.onProgress(Math.max(0,Math.min(1,progress)));
+      else setStatus(activeUI.status,`Converting… ${pct}%`);
     });
     engine.on('log',({message})=>{ if(message) console.log('[FFmpeg]',message); });
 
@@ -248,7 +320,34 @@ $('convertVideo').addEventListener('click',async()=>{
   if(!first){setStatus(status,videoMode==='mp4mp3'?'Please choose a video first.':'Please choose an MP3 audio file first.','error');return;}
   const noVideo=$('noVideo').checked, background=$('backgroundInput').files[0];
   if(videoMode==='mp3mp4'&&!noVideo&&!background){setStatus(status,'Please upload a video, or select “No video”.','error');return;}
-  btn.disabled=true; $('videoProgress').style.display='block'; $('videoProgressBar').style.width='0%';
+  setBusy(true); activeUI=videoUI; $('videoProgress').style.display='block'; $('videoProgressBar').style.width='0%';
+  const startedAt = Date.now();
+  let convFrac = 0, convEta = null, convEtaStamp = 0;
+  const jobName = videoMode === 'mp4mp3' ? 'MP4 to MP3' : 'MP3 to MP4';
+  Object.assign(track, {phase:'running', frac:0, elapsed:'Elapsed: 0 s', eta:'Estimating time left…',
+    name:first.name, job:jobName, note:'Loading the conversion engine…', startedAt});
+  const paintConverterTracker = () => {
+    const elapsedSeconds = (Date.now() - startedAt) / 1000;
+    track.elapsed = 'Elapsed: ' + fmtDur(elapsedSeconds);
+    if(convEta === null) track.eta = 'Estimating time left…';
+    else if(convFrac >= 1) track.eta = 'Finishing up…';
+    else track.eta = 'About ' + fmtDur(convEta - (Date.now() - convEtaStamp) / 1000) + ' left';
+    renderTracker();
+  };
+  const convTicker = setInterval(paintConverterTracker, 1000);
+  videoUI.onProgress = p => {
+    convFrac = p;
+    const elapsedSeconds = (Date.now() - startedAt) / 1000;
+    if(elapsedSeconds >= 5 && p >= 0.02){
+      const raw = elapsedSeconds * (1 - p) / p;
+      convEta = convEta === null ? raw : convEta * 0.7 + raw * 0.3;
+      convEtaStamp = Date.now();
+    }
+    track.frac = p;
+    track.note = 'Converting your file…';
+    paintConverterTracker();
+  };
+  renderTracker();
   let engine;
   try{
     engine=await loadFFmpeg();
@@ -276,9 +375,291 @@ $('convertVideo').addEventListener('click',async()=>{
     const mime=videoMode==='mp4mp3'?'audio/mpeg':'video/mp4';
     saveBlob(new Blob([data.buffer],{type:mime}),`${safeBase(first.name)}.${videoMode==='mp4mp3'?'mp3':'mp4'}`);
     setStatus(status,'Done — your converted file has been downloaded.','success');
-  }catch(err){console.error(err);setStatus(status,err.message||'Something went wrong during conversion.','error');}
-  finally{btn.disabled=false;$('videoProgress').style.display='none';$('videoProgressBar').style.width='0%';}
+    Object.assign(track, {phase:'done', frac:1, elapsed:'Took ' + fmtDur((Date.now()-startedAt)/1000), eta:'', note:'Your converted file has been downloaded.'});
+  }catch(err){
+    console.error(err);
+    setStatus(status,err.message||'Something went wrong during conversion.','error');
+    Object.assign(track, {phase:'error', eta:'', note:err.message||'Conversion failed.'});
+  }
+  finally{
+    clearInterval(convTicker);
+    videoUI.onProgress = null;
+    renderTracker();
+    setBusy(false);$('videoProgress').style.display='none';$('videoProgressBar').style.width='0%';
+  }
 });
+
+// ---------- Video downsizer ----------
+const WARN_BYTES = 500*1024*1024;   // above this: warn and ask before starting
+const MAX_BYTES  = 4*1024*1024*1024; // above this: refuse (the file is read straight from disk, so memory is not the limit, time is)
+const COPY_MAX_BYTES = 1024*1024*1024; // fallback only: if the browser can't read the file from disk, we must copy it into memory, which caps out around here
+const MOUNT = '/ds_in';
+let dsMeta = null, dsRes = 720, dsToken = 0;
+
+const fmtSize = b => b>=1073741824 ? (b/1073741824).toFixed(2)+' GB' : (b/1048576).toFixed(b>=104857600?0:1)+' MB';
+const fmtTime = s => {
+  s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), sec = s%60;
+  return (h ? h+':'+String(m).padStart(2,'0') : m)+':'+String(sec).padStart(2,'0');
+};
+// Friendly durations for the timer: "45 s", "2 min 10 s", "1 h 05 min"
+const fmtDur = s => {
+  s = Math.max(0, Math.round(s));
+  if(s < 60) return s+' s';
+  if(s < 3600) return Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';
+  return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min';
+};
+
+// Ask the browser for the video's width, height and length without loading the whole file.
+function readVideoMeta(file){
+  return new Promise(resolve=>{
+    const url = URL.createObjectURL(file), v = document.createElement('video');
+    let done = false, timer = null;
+    const finish = meta => {
+      if(done) return; done = true; clearTimeout(timer);
+      v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); resolve(meta);
+    };
+    timer = setTimeout(()=>finish(null), 8000);
+    v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => finish(v.videoWidth && v.videoHeight ? {w:v.videoWidth, h:v.videoHeight, duration:v.duration} : null);
+    v.onerror = () => finish(null);
+    v.src = url;
+  });
+}
+
+// Disable sizes that are not smaller than the video (no upscaling) and keep a valid one selected.
+function updateResOptions(){
+  const btns = [...document.querySelectorAll('.res')];
+  const short = dsMeta ? Math.min(dsMeta.w, dsMeta.h) : Infinity;
+  btns.forEach(b => { b.disabled = Number(b.dataset.h) >= short; });
+  const ok = btns.filter(b => !b.disabled);
+  if(!ok.length){ dsRes = null; }
+  else if(dsRes === null || btns.find(b => Number(b.dataset.h) === dsRes).disabled){
+    const pick = ok.find(b => b.dataset.h === '720') || ok[ok.length-1];
+    dsRes = Number(pick.dataset.h);
+  }
+  btns.forEach(b => b.classList.toggle('selected', Number(b.dataset.h) === dsRes && !b.disabled));
+}
+
+function updateDsWarn(){
+  const f = $('dsInput').files[0], box = $('dsWarn'), msgs = [];
+  if(f && f.size > MAX_BYTES){
+    msgs.push(`This file is ${fmtSize(f.size)}, which is too big to process in a browser (the limit is ${fmtSize(MAX_BYTES)}). Cut it shorter first, or use a desktop app such as HandBrake.`);
+  }else if(f && f.size > WARN_BYTES){
+    msgs.push(`This is a big file (${fmtSize(f.size)}). It will be slow and may crash this tab, especially on a computer with little memory. Close other tabs first, and if it fails, try a shorter clip.`);
+  }
+  if(dsMeta && Math.min(dsMeta.w, dsMeta.h) >= 2160){
+    msgs.push('4K video is very heavy to process in a browser. Expect it to take a long time.');
+  }
+  box.textContent = '';
+  msgs.forEach(m => { const p = document.createElement('p'); p.textContent = m; box.appendChild(p); });
+  box.classList.toggle('hidden', !msgs.length);
+}
+
+async function handleDsFile(){
+  const f = $('dsInput').files[0], token = ++dsToken;
+  dsMeta = null; setStatus($('dsStatus'), '');
+  if(track.phase !== 'running'){ Object.assign(track, {phase:'idle', frac:0, name:f ? f.name : '', job:'Video downsizer', note:'Choose a video and press Downsize in FileFlip.'}); renderTracker(); }   // new file: clear the old Done/Failed state
+  $('dsName').textContent = f ? f.name : '';
+  if(!f){ $('dsInfo').textContent = ''; updateResOptions(); updateDsWarn(); return; }
+  $('dsInfo').textContent = `${fmtSize(f.size)} · reading video details…`;
+  updateDsWarn();                       // size warning shows straight away
+  const meta = await readVideoMeta(f);
+  if(token !== dsToken) return;         // a newer file was picked while we were reading
+  dsMeta = meta;
+  $('dsInfo').textContent = meta
+    ? `${meta.w}×${meta.h} · ${Number.isFinite(meta.duration) ? fmtTime(meta.duration)+' · ' : ''}${fmtSize(f.size)}`
+    : `${fmtSize(f.size)} · Couldn't read this video's size. It will still be downsized, and never enlarged.`;
+  updateResOptions(); updateDsWarn();
+}
+$('dsInput').addEventListener('change', handleDsFile);
+
+document.querySelectorAll('.res').forEach(b => b.addEventListener('click', () => {
+  if(b.disabled) return;
+  dsRes = Number(b.dataset.h);
+  document.querySelectorAll('.res').forEach(x => x.classList.toggle('selected', x === b));
+}));
+
+// Drag and drop onto the downsizer's upload box.
+const dsDrop = $('dsDrop');
+['dragenter','dragover'].forEach(t => dsDrop.addEventListener(t, e => { e.preventDefault(); dsDrop.classList.add('drag'); }));
+['dragleave','drop'].forEach(t => dsDrop.addEventListener(t, e => { e.preventDefault(); dsDrop.classList.remove('drag'); }));
+dsDrop.addEventListener('drop', e => {
+  const f = e.dataTransfer?.files?.[0]; if(!f) return;
+  if(!f.type.startsWith('video/')){ setStatus($('dsStatus'), 'That does not look like a video file.', 'error'); return; }
+  const dt = new DataTransfer(); dt.items.add(f); $('dsInput').files = dt.files;
+  $('dsInput').dispatchEvent(new Event('change'));
+});
+
+// ---------- Mini tracker: a small always-on-top window (like Clipchamp's "Mini export tracker") ----------
+// Uses the Document Picture-in-Picture API, which Chrome and Edge have. Other browsers fall back to the tab title only.
+const baseTitle = document.title;
+const track = {phase:'idle', frac:0, elapsed:'', eta:'', name:'', job:'', note:'', startedAt:0};
+let pip = null;
+const pipSupported = 'documentPictureInPicture' in window;
+const pipOpen = () => !!(pip && !pip.closed);
+
+function syncMiniBtn(){
+  const label = pipOpen() ? 'Close mini tracker' : 'Open mini tracker';
+  $('miniBtn').textContent = label;
+  $('convMiniBtn').textContent = label;
+}
+
+// Push the current state to the tab title and (if open) the floating window.
+function renderTracker(){
+  const pct = Math.round(track.frac * 100);
+  const job = track.job || 'FileFlip';
+  document.title = track.phase === 'running' ? `${pct}% · ${job} — FileFlip`
+                 : track.phase === 'done'    ? `Done · ${job} — FileFlip`
+                 : track.phase === 'error'   ? `Failed · ${job} — FileFlip` : baseTitle;
+  if(!pipOpen()) return;
+  const d = pip.document, set = (id, t) => { const el = d.getElementById(id); if(el && el.textContent !== t) el.textContent = t; };
+  const running = track.phase === 'running';
+  set('tName', track.name || (track.job ? track.job : 'No file selected'));
+  set('tPct', track.phase === 'done' ? 'Done' : track.phase === 'error' ? 'Failed' : track.phase === 'idle' ? 'Ready' : pct + '%');
+  set('tElapsed', running || track.phase === 'done' ? track.elapsed : '');
+  set('tEta', running ? track.eta : '');
+  set('tNote', track.note || (track.phase === 'idle' ? 'Choose a file and start a conversion in FileFlip.' : ''));
+  const bar = d.getElementById('tBar'); if(bar) bar.style.width = (track.phase === 'done' ? 100 : pct) + '%';
+  d.body.className = track.phase;
+}
+
+async function toggleTracker(){
+  if(pipOpen()){ pip.close(); return; }
+  try{
+    const w = await window.documentPictureInPicture.requestWindow({width:340, height:200});
+    const d = w.document;
+    const css = d.createElement('style');
+    css.textContent = `
+      *{box-sizing:border-box}
+      body{margin:0;padding:16px 18px;background:#0b1224;color:#e8eefc;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;gap:9px;height:100vh;overflow:hidden}
+      .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+      #tName{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+      #tPct{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+      .bar{height:10px;border-radius:99px;background:#1b2745;overflow:hidden}
+      #tBar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b7bff,#59d8c0);transition:width .4s}
+      .row{display:flex;justify-content:space-between;gap:10px;color:#8fa3c7;font-variant-numeric:tabular-nums}
+      #tNote{color:#8fa3c7;font-size:12px;overflow:auto;min-height:0}
+      body.done #tPct{color:#59d8c0} body.error #tPct,body.error #tNote{color:#ff8a8a}`;
+    d.head.appendChild(css);
+    d.title = 'FileFlip';
+    const make = (tag, id, parent, cls) => { const e = d.createElement(tag); if(id) e.id = id; if(cls) e.className = cls; parent.appendChild(e); return e; };
+    const top = make('div', null, d.body, 'top'); make('div', 'tName', top); make('div', 'tPct', top);
+    const barWrap = make('div', null, d.body, 'bar'); make('div', 'tBar', barWrap);
+    const row = make('div', null, d.body, 'row'); make('span', 'tElapsed', row); make('span', 'tEta', row);
+    make('div', 'tNote', d.body);
+    pip = w;
+    w.addEventListener('pagehide', () => { if(pip === w) pip = null; syncMiniBtn(); });
+    syncMiniBtn(); renderTracker();
+  }catch(err){
+    console.warn('Could not open the mini tracker', err);
+    $('miniHint').textContent = "Couldn't open the mini window. Your browser may have blocked it. The progress also shows in this tab's title.";
+  }
+}
+if(pipSupported){
+  $('miniBtn').addEventListener('click', toggleTracker);
+  $('convMiniBtn').addEventListener('click', toggleTracker);
+}
+else{
+  $('miniBtn').disabled = true;
+  $('miniHint').textContent = "The mini tracker needs Chrome or Edge. In this browser, the progress shows in the tab's title instead.";
+}
+window.addEventListener('pagehide', () => { if(pipOpen()) pip.close(); });   // don't leave an orphaned window behind
+
+$('downsizeBtn').addEventListener('click', async () => {
+  const status = $('dsStatus'), file = $('dsInput').files[0];
+  if(!file){ setStatus(status, 'Please choose a video first.', 'error'); return; }
+  if(!dsRes){ setStatus(status, 'This video is already at or below 720p, the smallest size offered, so there is nothing to downsize.', 'error'); return; }
+  if(file.size > MAX_BYTES){ setStatus(status, `This file is ${fmtSize(file.size)}, which is too big for the browser (limit ${fmtSize(MAX_BYTES)}).`, 'error'); return; }
+  if(file.size > WARN_BYTES && !confirm(`This file is ${fmtSize(file.size)}. Big files are slow and can crash the browser tab. Continue anyway?`)) return;
+
+  setBusy(true); activeUI = dsUI; dsUI.wrap.style.display = 'block'; dsUI.bar.style.width = '0%';
+
+  // Live progress: percentage, time elapsed since you clicked, and an estimate of the time left.
+  const t0 = Date.now();
+  let encStart = 0, frac = 0, etaSec = null, etaStamp = 0;
+  const metaBox = $('dsMeta'), pctEl = $('dsPct'), elapsedEl = $('dsElapsed'), etaEl = $('dsEta');
+  const paint = () => {
+    pctEl.textContent = Math.round(frac * 100) + '%';
+    elapsedEl.textContent = 'Elapsed: ' + fmtDur((Date.now() - t0) / 1000);
+    if(etaSec === null) etaEl.textContent = 'Estimating time left…';
+    else if(frac >= 1) etaEl.textContent = 'Finishing up…';
+    else etaEl.textContent = 'About ' + fmtDur(etaSec - (Date.now() - etaStamp) / 1000) + ' left';
+    Object.assign(track, {phase:'running', frac, elapsed:elapsedEl.textContent, eta:etaEl.textContent, name:file.name, job:'Video downsizer', note:$('dsStatus').textContent || 'Downsizing your video…'});
+    renderTracker();      // same numbers go to the tab title and the mini window
+  };
+
+  // Ask the browser not to freeze this tab while we work (best effort; released in `finally`).
+  let lockDone = false, releaseLock = null;
+  try{ navigator.locks?.request('fileflip-downsize', () => new Promise(res => { if(lockDone) res(); else releaseLock = res; })).catch(()=>{}); }catch{}
+  dsUI.onProgress = p => {
+    frac = p;
+    const encElapsed = encStart ? (Date.now() - encStart) / 1000 : 0;
+    if(encElapsed >= 5 && p >= 0.02){          // wait for a little data so the first guess isn't wild
+      const raw = encElapsed * (1 - p) / p;
+      etaSec = etaSec === null ? raw : etaSec * 0.7 + raw * 0.3;   // smooth out jumps
+      etaStamp = Date.now();
+    }
+    paint();
+  };
+  metaBox.style.display = 'flex'; paint();
+  metaBox.scrollIntoView({behavior:'smooth', block:'nearest'});   // make sure the progress is on screen, even on a small laptop
+  const ticker = setInterval(paint, 1000);     // keeps the elapsed time (and the countdown) moving between progress updates
+
+  const inExt = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4';
+  const inName = `ds_input.${inExt}`, outName = 'ds_output.mp4';
+  let engine, mounted = false, copied = false;
+  try{
+    engine = await loadFFmpeg(status);
+    // "720p" means 720 pixels on the short side (so portrait phone videos work too).
+    // min(...) means a video that is already smaller is never enlarged; -2 keeps the aspect ratio with an even size.
+    const portrait = dsMeta && dsMeta.h > dsMeta.w;
+    const vf = portrait ? `scale='min(${dsRes},iw)':-2` : `scale=-2:'min(${dsRes},ih)'`;
+    setStatus(status, 'Opening your video…');
+    let inPath;
+    try{
+      // Read the file straight from disk, a small piece at a time, instead of copying all of it into memory.
+      try{ await engine.createDir(MOUNT); }catch{}
+      const ok = await engine.mount('WORKERFS', {files:[new File([file], inName, {type:file.type})]}, MOUNT);
+      if(ok === false) throw new Error('mount refused');
+      mounted = true; inPath = `${MOUNT}/${inName}`;
+    }catch(mountErr){
+      // Fallback: copy the whole file into memory (the old way). Only possible for smaller files.
+      console.warn('Could not read the file directly from disk; copying it into memory instead.', mountErr);
+      if(file.size > COPY_MAX_BYTES) throw new Error(`This browser could not open a ${fmtSize(file.size)} file straight from disk, and files over ${fmtSize(COPY_MAX_BYTES)} cannot be copied into memory.`);
+      await engine.writeFile(inName, new Uint8Array(await file.arrayBuffer()));
+      copied = true; inPath = inName;
+    }
+    const args = ['-i', inPath, '-map', '0:v:0', '-map', '0:a:0?', '-vf', vf,
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', outName];
+    setStatus(status, 'Downsizing… this can take a while. Keep this tab open.');
+    encStart = Date.now();
+    const code = await engine.exec(args);
+    if(code !== 0) throw new Error('Downsizing failed. This video format may not be supported, or the browser ran out of memory.');
+    const data = await engine.readFile(outName);
+    saveBlob(new Blob([data.buffer], {type:'video/mp4'}), `${safeBase(file.name)}_${dsRes}p.mp4`);
+    const saved = Math.round((1 - data.length / file.size) * 100), took = fmtDur((Date.now() - t0) / 1000);
+    setStatus(status, saved > 0
+      ? `Done in ${took} — ${fmtSize(file.size)} → ${fmtSize(data.length)} (${saved}% smaller). Your file has been downloaded.`
+      : `Done in ${took} — but the new file (${fmtSize(data.length)}) is not smaller than the original, which was probably already well compressed.`, 'success');
+    Object.assign(track, {phase:'done', frac:1, elapsed:'Took ' + took, eta:'', note:$('dsStatus').textContent});
+  }catch(err){
+    console.error(err);
+    setStatus(status, (err.message || 'Something went wrong.') + ' If it keeps failing, refresh the page and try a smaller or shorter video.', 'error');
+    track.phase = 'error'; track.eta = ''; track.note = $('dsStatus').textContent;
+  }finally{
+    clearInterval(ticker); dsUI.onProgress = null;
+    lockDone = true; if(releaseLock) releaseLock();
+    renderTracker();
+    if(engine){                                   // free memory
+      try{ await engine.deleteFile(outName); }catch{}
+      if(copied){ try{ await engine.deleteFile(inName); }catch{} }
+      if(mounted){ try{ await engine.unmount(MOUNT); }catch{} try{ await engine.deleteDir(MOUNT); }catch{} }
+    }
+    setBusy(false); dsUI.wrap.style.display = 'none'; dsUI.bar.style.width = '0%'; metaBox.style.display = 'none';
+  }
+});
+updateResOptions();
 </script>
 </body>
 </html>
